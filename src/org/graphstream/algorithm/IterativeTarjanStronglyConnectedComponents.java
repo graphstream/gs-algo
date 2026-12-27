@@ -39,18 +39,6 @@ import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
 
-/**
- * Utility Class
- */
-class Pair<X, Y> {
-	final X x;
-	final Y y;
-
-	public Pair(X x, Y y) {
-		this.x = x;
-		this.y = y;
-	}
-}
 
 
 
@@ -98,6 +86,19 @@ public class IterativeTarjanStronglyConnectedComponents implements Algorithm {
 	 */
 	protected Graph graph;
 
+
+	/**
+	 * Simple pair holding a node and the index of the next neighbor to visit.
+	 */
+	protected static final class Pair<X, Y> {
+		final X x;
+		final Y y;
+
+		Pair(X x, Y y) {
+			this.x = x;
+			this.y = y;
+		}
+	}
 
 	/**
 	 * Recursion Stack
