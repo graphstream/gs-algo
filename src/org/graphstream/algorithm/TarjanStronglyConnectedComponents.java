@@ -30,11 +30,15 @@
  */
 package org.graphstream.algorithm;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Stack;
 
 import org.graphstream.algorithm.util.Parameter;
 import org.graphstream.algorithm.util.Result;
+import org.graphstream.graph.Edge;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
 
@@ -71,6 +75,12 @@ import org.graphstream.graph.Node;
  * component. If a node is the root of a strongly connected component, then it
  * and all of the nodes taken off before it form that strongly connected
  * component.
+ * </p>
+ * 
+ * <p>
+ * This implementation is iterative: the depth-first search relies on an
+ * explicit stack instead of recursive calls, so it does not overflow the call
+ * stack on large graphs or on very long paths.
  * </p>
  * 
  * <h2>Usage</h2>
@@ -195,35 +205,82 @@ public class TarjanStronglyConnectedComponents implements Algorithm {
 	}
 	
 
+	/**
+	 * Run the depth-first search from node {@code v} and assign a component
+	 * index to every node reached from it. The search is iterative: an explicit
+	 * stack of frames replaces recursive calls.
+	 * 
+	 * @param v
+	 *            the node to start the search from
+	 */
 	protected void strongConnect(Node v) {
-		NodeData nd = new NodeData();
-		data.put(v, nd);
+		Deque<Frame> work = new ArrayDeque<Frame>();
+		visit(v);
+		work.push(new Frame(v));
 
+		while (!work.isEmpty()) {
+			Frame frame = work.peek();
+			NodeData nd = data.get(frame.node);
+
+			if (frame.edges.hasNext()) {
+				Node w = frame.edges.next().getOpposite(frame.node);
+				NodeData wd = data.get(w);
+
+				if (wd == null) {
+					// Equivalent of the recursive call strongConnect(w).
+					visit(w);
+					work.push(new Frame(w));
+				} else if (wd.onStack) {
+					nd.lowlink = Math.min(nd.lowlink, wd.index);
+				}
+			} else {
+				// All successors processed: equivalent of returning from the call.
+				work.pop();
+
+				if (nd.index == nd.lowlink) {
+					Node w;
+					Object currentSCCIndex = sccIndex.nextIndex();
+
+					do {
+						w = S.pop();
+						data.get(w).onStack = false;
+						w.setAttribute(sccAttribute, currentSCCIndex);
+					} while (w != frame.node);
+				}
+
+				if (!work.isEmpty()) {
+					NodeData parent = data.get(work.peek().node);
+					parent.lowlink = Math.min(parent.lowlink, nd.lowlink);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Give a node its index and low link, and push it on the stack.
+	 */
+	private void visit(Node v) {
+		NodeData nd = new NodeData();
 		nd.index = index;
 		nd.lowlink = index;
+		nd.onStack = true;
+		data.put(v, nd);
 
 		index++;
 		S.push(v);
-		
-		v.leavingEdges().forEach(vw -> {
-			Node w = vw.getOpposite(v);
+	}
 
-			if (!data.containsKey(w)) {
-				strongConnect(w);
-				nd.lowlink = Math.min(nd.lowlink, data.get(w).lowlink);
-			} else if (S.contains(w)) {
-				nd.lowlink = Math.min(nd.lowlink, data.get(w).index);
-			}
-		});
+	/**
+	 * A node being explored by the depth-first search, with the iterator over
+	 * its leaving edges that remain to be processed.
+	 */
+	private static final class Frame {
+		final Node node;
+		final Iterator<Edge> edges;
 
-		if (nd.index == nd.lowlink) {
-			Node w;
-			Object currentSCCIndex = sccIndex.nextIndex();
-
-			do {
-				w = S.pop();
-				w.setAttribute(sccAttribute, currentSCCIndex);
-			} while (w != v);
+		Frame(Node node) {
+			this.node = node;
+			this.edges = node.leavingEdges().iterator();
 		}
 	}
 
@@ -233,6 +290,11 @@ public class TarjanStronglyConnectedComponents implements Algorithm {
 	protected static class NodeData {
 		int index;
 		int lowlink;
+		/**
+		 * True while the node is on the stack {@link TarjanStronglyConnectedComponents#S}.
+		 * Avoids a linear-time {@code S.contains()} lookup.
+		 */
+		boolean onStack;
 	}
 
 	/**
