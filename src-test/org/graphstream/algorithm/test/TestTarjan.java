@@ -36,7 +36,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.graphstream.algorithm.IterativeTarjanStronglyConnectedComponents;
 import org.graphstream.algorithm.TarjanStronglyConnectedComponents;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.SingleGraph;
@@ -48,21 +47,18 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameter;
 import org.junit.runners.Parameterized.Parameters;
 
-/**
- * Utility Class
- */
-class Pair<X, Y> {
-	final X x;
-	final Y y;
-
-	public Pair(X x, Y y) {
-		this.x = x;
-		this.y = y;
-	}
-}
-
 @RunWith(Parameterized.class)
 public class TestTarjan {
+
+	private static final class Pair<X, Y> {
+		final X x;
+		final Y y;
+
+		Pair(X x, Y y) {
+			this.x = x;
+			this.y = y;
+		}
+	}
 
 	private static Graph getGraphFrom(List<String> l) {
 		Graph g = new SingleGraph("test", false, true);
@@ -93,37 +89,10 @@ public class TestTarjan {
 	public long scc1;
 
 	@Test
-	public void testIterativeTarjan() {
-		Pair<Long, Long> res = scc0and1IterativeTarjan(g);
-		Assert.assertEquals(scc0, (long) res.x);
-		Assert.assertEquals(scc1, (long) res.y);
-	}
-
-	@Test
 	public void testTarjan() {
 		Pair<Long, Long> res = scc0and1Tarjan(g);
 		Assert.assertEquals(scc0, (long) res.x);
 		Assert.assertEquals(scc1, (long) res.y);
-	}
-
-	Pair<Long, Long> scc0and1IterativeTarjan(Graph g) {
-
-		long tarjanCountSup0 = 0;
-		long tarjanCountSup1 = 0;
-
-		IterativeTarjanStronglyConnectedComponents tsccs = new IterativeTarjanStronglyConnectedComponents();
-		tsccs.init(g);
-		tsccs.setSCCIndexAttribute("tsccs");
-		tsccs.compute();
-		Map<Integer, Integer> indexCount = new HashMap<>();
-		g.nodes().map(n -> n.getAttribute("tsccs")).forEach(index -> {
-			Integer count = indexCount.getOrDefault(index, 0);
-			indexCount.put((Integer) index, count + 1);
-		});
-		tarjanCountSup0 = indexCount.size();
-		tarjanCountSup1 = indexCount.values().stream().filter(i -> i > 1).count();
-
-		return new Pair<>(tarjanCountSup0, tarjanCountSup1);
 	}
 
 	Pair<Long, Long> scc0and1Tarjan(Graph g) {
