@@ -13,6 +13,8 @@ This package is dedicated to graph and dynamic graph algorithms.
 
 ## Installing GraphStream
 
+**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. Version 2.0 still runs on Java 8.
+
 The release comes with a pre-packaged jar file named gs-algo.jar that contains the GraphStream algorithms classes. It depends on the root project `gs-core`. To start using GraphStream with algorithms, simply put `gs-core.jar` and `gs-algo.jar` in your class path. You can download GraphStream on the github releases pages:
 
 - [gs-core](https://github.com/graphstream/gs-core/releases)
