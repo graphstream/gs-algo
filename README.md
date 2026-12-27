@@ -1,7 +1,7 @@
 # GraphStream -- Algorithms
 
 
-[![Build Status](https://travis-ci.org/graphstream/gs-algo.svg?branch=dev)](https://travis-ci.org/graphstream/gs-algo)
+[![CI](https://github.com/graphstream/gs-algo/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/graphstream/gs-algo/actions/workflows/ci.yml)
 
 
 The GraphStream project is java library that provides a API to model,
