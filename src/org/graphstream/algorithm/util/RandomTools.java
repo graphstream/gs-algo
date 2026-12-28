@@ -84,10 +84,18 @@ public class RandomTools {
 	 *            success probability
 	 * @param rnd
 	 *            source of randomness
-	 * @return a pseudorandom number drawn from binomial distribution
+	 * @return a pseudorandom number drawn from binomial distribution: 0 if
+	 *         {@code n <= 0} or {@code p <= 0}, n if {@code p >= 1}
 	 * @complexity Average complexity O(np)
 	 */
 	public static int binomial(int n, double p, Random rnd) {
+		// The waiting time loop below never ends for p >= 1 (q is infinite)
+		// or n = 0 (division by zero), so handle the degenerate cases first.
+		if (n <= 0 || p <= 0)
+			return 0;
+		if (p >= 1)
+			return n;
+
 		double q = -Math.log(1 - p);
 		int x = 0;
 		double s = 0;
