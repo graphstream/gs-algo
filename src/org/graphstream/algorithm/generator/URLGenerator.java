@@ -30,6 +30,8 @@
  */
 package org.graphstream.algorithm.generator;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -379,7 +381,7 @@ public class URLGenerator extends BaseGenerator {
 			return;
 
 		stream = conn.getInputStream();
-		reader = new BufferedReader(new InputStreamReader(stream));
+		reader = new BufferedReader(new InputStreamReader(stream, charsetOf(conn.getContentType())));
 
 		while (reader.ready()) {
 			String line = reader.readLine();
@@ -447,6 +449,33 @@ public class URLGenerator extends BaseGenerator {
 
 		if (conn instanceof HttpURLConnection)
 			((HttpURLConnection) conn).disconnect();
+	}
+
+	/**
+	 * Charset of a page: the one declared in its Content-Type header, else
+	 * UTF-8.
+	 * 
+	 * @param contentType
+	 *            Value of the Content-Type header, for example
+	 *            {@code text/html; charset=ISO-8859-1}.
+	 * @return The charset to decode the page with.
+	 */
+	protected static Charset charsetOf(String contentType) {
+		if (contentType != null) {
+			for (String part : contentType.split(";")) {
+				part = part.trim();
+
+				if (part.regionMatches(true, 0, "charset=", 0, 8)) {
+					try {
+						return Charset.forName(part.substring(8).replace("\"", "").trim());
+					} catch (IllegalArgumentException e) {
+						break; // unknown or invalid charset name
+					}
+				}
+			}
+		}
+
+		return StandardCharsets.UTF_8;
 	}
 
 	protected String getNodeId(String url) throws URISyntaxException {
