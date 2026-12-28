@@ -31,13 +31,14 @@ package org.graphstream.algorithm.test;
 
 import org.graphstream.algorithm.TopologicalSortKahn;
 import org.graphstream.graph.Graph;
+import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.SingleGraph;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
 public class TestTopologicalSortKahn {
@@ -61,32 +62,33 @@ public class TestTopologicalSortKahn {
         graph.addEdge("2-3", "2", "3", true);
     }
 
+    /**
+     * Several orderings are valid and the algorithm may return any of them (its
+     * choice among source nodes depends on hash codes), so check the defining
+     * property instead of comparing with a list of expected orderings: every node
+     * appears exactly once, and each edge goes from an earlier to a later node.
+     * The check is repeated on fresh graphs to cover several orderings.
+     */
     @Test
     public void testTopologicalSortSmallGraph() {
-        List<String> allPossibleTopologicalSort = new ArrayList<>();
+        for (int run = 0; run < 100; run++) {
+            prepare();
+            TopologicalSortKahn sort = new TopologicalSortKahn();
+            sort.init(graph);
+            sort.compute();
+            assertTopologicalOrder(sort.getSortedNodes());
+        }
+    }
 
-        //all possible topological orderings
-        allPossibleTopologicalSort.add("[4, 5, 0, 2, 3, 1]");
-        allPossibleTopologicalSort.add("[4, 5, 2, 0, 3, 1]");
-        allPossibleTopologicalSort.add("[4, 5, 2, 3, 0, 1]");
-        allPossibleTopologicalSort.add("[4, 5, 2, 3, 1, 0]");
+    private void assertTopologicalOrder(List<Node> sorted) {
+        List<String> ids = new ArrayList<>();
+        sorted.forEach(n -> ids.add(n.getId()));
 
-        allPossibleTopologicalSort.add("[5, 2, 3, 4, 0, 1]");
-        allPossibleTopologicalSort.add("[5, 2, 3, 4, 1, 0]");
-        allPossibleTopologicalSort.add("[5, 2, 4, 0, 3, 1]");
-        allPossibleTopologicalSort.add("[5, 2, 4, 3, 0, l]");
-        allPossibleTopologicalSort.add("[5, 2, 4, 3, 1, 0]");
+        Assert.assertEquals("not all nodes sorted: " + ids, graph.getNodeCount(), ids.size());
+        Assert.assertEquals("duplicate nodes: " + ids, ids.size(), new HashSet<>(ids).size());
 
-        allPossibleTopologicalSort.add("[5, 4, 0, 2, 3, 1]");
-        allPossibleTopologicalSort.add("[5, 4, 2, 8, 3, l]");
-        allPossibleTopologicalSort.add("[5, 4, 2, 3, 0, 1]");
-        allPossibleTopologicalSort.add("[5, 4, 2, 3, 1, 0]");
-        TopologicalSortKahn sort = new TopologicalSortKahn();
-        sort.init(graph);
-        sort.compute();
-
-        //check if algorithm gets one of the possible ordering
-        Assert.assertTrue(allPossibleTopologicalSort.contains(Arrays.toString(sort.getSortedNodes().toArray())));
+        graph.edges().forEach(e -> Assert.assertTrue("edge " + e.getId() + " not respected in " + ids,
+                ids.indexOf(e.getSourceNode().getId()) < ids.indexOf(e.getTargetNode().getId())));
     }
 
     @Test(expected = IllegalStateException.class)
