@@ -29,7 +29,7 @@
  * @author Stefan Balev <stefan.balev@graphstream-project.org>
  * @author Antoine Dutot <antoine.dutot@graphstream-project.org>
  */
-package org.graphstream.ui.layout;
+package org.graphstream.algorithm.layout;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -41,6 +41,7 @@ import org.graphstream.graph.implementations.DefaultGraph;
 import org.graphstream.stream.PipeBase;
 import org.graphstream.ui.geom.Point3;
 import org.graphstream.ui.geom.Vector3;
+import org.graphstream.ui.layout.Layout;
 
 public class Eades84Layout extends PipeBase implements Layout {
 

@@ -29,7 +29,7 @@
  * @author Antoine Dutot <antoine.dutot@graphstream-project.org>
  * @author Hicham Brahimi <hicham.brahimi@graphstream-project.org>
  */
-package org.graphstream.ui.layout;
+package org.graphstream.algorithm.layout;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -47,6 +47,7 @@ import org.graphstream.graph.Node;
 import org.graphstream.graph.implementations.AdjacencyListGraph;
 import org.graphstream.stream.PipeBase;
 import org.graphstream.ui.geom.Point3;
+import org.graphstream.ui.layout.Layout;
 import org.graphstream.ui.view.Viewer;
 
 public class HierarchicalLayout extends PipeBase implements Layout {
