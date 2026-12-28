@@ -48,9 +48,12 @@ public class TestBaseGenerator {
 			public void begin() {
 			}
 
+			// Sequential ids: 10000 random ints collide with a probability of about 1%.
+			int nextId = 0;
+
 			@Override
 			public boolean nextEvents() {
-				addNode(Integer.toString(random.nextInt()));
+				addNode(Integer.toString(nextId++));
 				return true;
 			}
 		};
@@ -92,9 +95,12 @@ public class TestBaseGenerator {
 			public void begin() {
 			}
 
+			// Sequential ids: 10000 random ints collide with a probability of about 1%.
+			int nextId = 0;
+
 			@Override
 			public boolean nextEvents() {
-				addNode(Integer.toString(random.nextInt()));
+				addNode(Integer.toString(nextId++));
 				return true;
 			}
 		};
@@ -128,9 +134,12 @@ public class TestBaseGenerator {
 			public void begin() {
 			}
 
+			// Sequential ids: 10000 random ints collide with a probability of about 1%.
+			int nextId = 0;
+
 			@Override
 			public boolean nextEvents() {
-				addNode(Integer.toString(random.nextInt()));
+				addNode(Integer.toString(nextId++));
 				return true;
 			}
 		};
