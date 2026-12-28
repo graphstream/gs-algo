@@ -383,12 +383,11 @@ public class URLGenerator extends BaseGenerator {
 		stream = conn.getInputStream();
 		reader = new BufferedReader(new InputStreamReader(stream, charsetOf(conn.getContentType())));
 
-		while (reader.ready()) {
-			String line = reader.readLine();
+		// Read until the end of the page: ready() is false whenever the next
+		// bytes have not arrived yet, which made pages look empty.
+		String line;
 
-			if (line == null)
-				continue;
-
+		while ((line = reader.readLine()) != null) {
 			Matcher m = hrefPattern.matcher(line);
 
 			while (m.find()) {
