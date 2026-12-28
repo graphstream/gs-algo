@@ -76,11 +76,20 @@ public class LobsterGenerator extends BaseGenerator {
 	 * maximum degree of nodes.
 	 * 
 	 * @param maxDistance
-	 *            max distance to root path
+	 *            max distance to root path, at least 1 (1 generates a path)
 	 * @param maxDegree
-	 *            max degree of nodes
+	 *            max degree of nodes, at least 2, or 0 or a negative value for
+	 *            no limit
+	 * @throws IllegalArgumentException
+	 *             if maxDistance is less than 1 or maxDegree is 1: no node
+	 *             could be added after the first ones
 	 */
 	public LobsterGenerator(int maxDistance, int maxDegree) {
+		if (maxDistance < 1)
+			throw new IllegalArgumentException("maxDistance must be at least 1, got " + maxDistance);
+		if (maxDegree == 1)
+			throw new IllegalArgumentException("maxDegree must be at least 2 (or <= 0 for no limit), got 1");
+
 		this.maxDistance = maxDistance;
 		this.maxDegree = maxDegree;
 		this.nodes = new LinkedList<Data>();
@@ -90,7 +99,9 @@ public class LobsterGenerator extends BaseGenerator {
 	 * Constructor allowing to customize maximum distance to the root path.
 	 * 
 	 * @param maxDistance
-	 *            max distance to root path
+	 *            max distance to root path, at least 1
+	 * @throws IllegalArgumentException
+	 *             if maxDistance is less than 1
 	 */
 	public LobsterGenerator(int maxDistance) {
 		this(maxDistance, -1);
@@ -113,6 +124,11 @@ public class LobsterGenerator extends BaseGenerator {
 	 */
 	public boolean nextEvents() {
 		Data connectTo = null;
+
+		// Fail instead of looping forever if no node can accept a new neighbor.
+		if (nodes.stream().noneMatch(this::canConnect))
+			throw new IllegalStateException("No node can accept a new neighbor (maxDistance=" + maxDistance
+					+ ", maxDegree=" + maxDegree + ")");
 
 		do {
 			connectTo = nodes.get(random.nextInt(nodes.size()));
@@ -147,6 +163,10 @@ public class LobsterGenerator extends BaseGenerator {
 		}
 
 		return true;
+	}
+
+	private boolean canConnect(Data data) {
+		return data.distance < maxDistance && (maxDegree <= 0 || data.degree() < maxDegree);
 	}
 
 	protected void add(Data data) {
