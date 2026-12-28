@@ -506,6 +506,10 @@ public class APSP extends SinkAdapter implements Algorithm {
 		 */
 		public HashMap<String, TargetPath> targets = new HashMap<String, TargetPath>();
 
+		/** Used to choose the cheapest of parallel edges when building paths. */
+		private String weightAttributeName;
+		private boolean directed;
+
 		/**
 		 * Create the new information and put in it all the paths between this
 		 * node and all its direct neighbours.
@@ -522,6 +526,8 @@ public class APSP extends SinkAdapter implements Algorithm {
 			
 			Stream<Edge> edges = node.leavingEdges() ;
 			source = node;
+			this.weightAttributeName = weightAttributeName;
+			this.directed = directed;
 
 			if (!directed)
 				edges = node.edges();
@@ -533,8 +539,12 @@ public class APSP extends SinkAdapter implements Algorithm {
 
 				if (edge.hasAttribute(weightAttributeName))
 					weight = edge.getNumber(weightAttributeName);
-				
-				targets.put(other.getId(), new TargetPath(other, weight, null));
+
+				// In a multigraph, keep the cheapest of the parallel edges.
+				TargetPath known = targets.get(other.getId());
+
+				if (known == null || weight < known.distance)
+					targets.put(other.getId(), new TargetPath(other, weight, null));
 
 			});
 			
@@ -629,16 +639,31 @@ public class APSP extends SinkAdapter implements Algorithm {
 				for (int i = 0; i < nodePath.size() - 1; ++i) {
 					// XXX XXX complicated ?
 
-					path.add(
-							nodePath.get(i),
-							nodePath.get(i).getEdgeToward(
-									nodePath.get(i + 1).getId()));
+					path.add(nodePath.get(i), cheapestEdge(nodePath.get(i), nodePath.get(i + 1)));
 				}
 
 				return path;
 			}
 
 			return null;
+		}
+
+		/**
+		 * The cheapest edge from a node to another (in a multigraph there can be
+		 * several, and getEdgeToward() returns any of them).
+		 */
+		private Edge cheapestEdge(Node from, Node to) {
+			Stream<Edge> edges = directed ? from.leavingEdges() : from.edges();
+
+			return edges.filter(e -> e.getOpposite(from) == to)
+					.min((e1, e2) -> Double.compare(weight(e1), weight(e2)))
+					.orElse(from.getEdgeToward(to.getId()));
+		}
+
+		private double weight(Edge e) {
+			return weightAttributeName != null && e.hasAttribute(weightAttributeName)
+					? e.getNumber(weightAttributeName)
+					: 1;
 		}
 
 		protected int expandPath(int pos, APSPInfo source, TargetPath path,
