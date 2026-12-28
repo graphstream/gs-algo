@@ -130,8 +130,25 @@ public class BarabasiAlbertGenerator extends BaseGenerator {
 		this(maxLinksPerStep, false);
 	}
 
+	/**
+	 * New generator.
+	 * 
+	 * @param maxLinksPerStep
+	 *            Maximum number of edges created for each new node. Must be at
+	 *            least 1.
+	 * @param exactlyMaxLinksPerStep
+	 *            If true, each new node gets exactly {@code maxLinksPerStep}
+	 *            edges (fewer while the graph has fewer nodes), else a random
+	 *            number between 1 and {@code maxLinksPerStep}.
+	 * @throws IllegalArgumentException
+	 *             If {@code maxLinksPerStep} is lower than 1.
+	 */
 	public BarabasiAlbertGenerator(int maxLinksPerStep,
 			boolean exactlyMaxLinksPerStep) {
+		if (maxLinksPerStep < 1)
+			throw new IllegalArgumentException(
+					"maxLinksPerStep must be >= 1, got " + maxLinksPerStep);
+
 		this.directed = false;
 		this.maxLinksPerStep = maxLinksPerStep;
 		this.exactlyMaxLinksPerStep = exactlyMaxLinksPerStep;
