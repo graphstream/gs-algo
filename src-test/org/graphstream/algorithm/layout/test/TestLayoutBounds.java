@@ -27,6 +27,7 @@ package org.graphstream.algorithm.layout.test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import org.graphstream.algorithm.layout.Eades84Layout;
 import org.graphstream.algorithm.layout.HierarchicalLayout;
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.Node;
@@ -39,7 +40,9 @@ import org.junit.Test;
 
 /**
  * getLowPoint() and getHiPoint() are the bounds of the node positions. The
- * maximum started at Double.MIN_VALUE, the smallest positive double.
+ * maximum started at Double.MIN_VALUE (the smallest positive double), and
+ * Eades84Layout compared each position with the minimum instead of the
+ * maximum.
  */
 public class TestLayoutBounds {
 
@@ -99,6 +102,15 @@ public class TestLayoutBounds {
 		Graph g = tree(15);
 		HierarchicalLayout layout = new HierarchicalLayout();
 		layout(g, layout, 1);
+		checkBounds(g, layout);
+	}
+
+	@Test
+	public void eades() {
+		Graph g = tree(15);
+		Eades84Layout layout = new Eades84Layout();
+		// Every particle moves at each step, so all positions are published.
+		layout(g, layout, 20);
 		checkBounds(g, layout);
 	}
 }

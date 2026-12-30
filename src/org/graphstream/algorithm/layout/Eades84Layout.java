@@ -202,9 +202,9 @@ public class Eades84Layout extends PipeBase implements Layout {
 			minx = Math.min(minx, p.pos.x);
 			miny = Math.min(miny, p.pos.y);
 			minz = Math.min(minz, p.pos.z);
-			maxx = Math.max(minx, p.pos.x);
-			maxy = Math.max(miny, p.pos.y);
-			maxz = Math.max(minz, p.pos.z);
+			maxx = Math.max(maxx, p.pos.x);
+			maxy = Math.max(maxy, p.pos.y);
+			maxz = Math.max(maxz, p.pos.z);
 		}
 
 		high.x = maxx;
