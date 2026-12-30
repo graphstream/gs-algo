@@ -191,7 +191,7 @@ public class Eades84Layout extends PipeBase implements Layout {
 		double minx, miny, minz, maxx, maxy, maxz;
 
 		minx = miny = minz = Double.MAX_VALUE;
-		maxx = maxy = maxz = Double.MIN_VALUE;
+		maxx = maxy = maxz = -Double.MAX_VALUE;
 
 		for (EadesParticle p : particles.values()) {
 			p.commit();
