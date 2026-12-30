@@ -110,9 +110,17 @@ public class HierarchicalLayout extends PipeBase implements Layout {
 	// listeners.add(listener);
 	// }
 
+	/**
+	 * Forget the whole graph structure and the computed positions, so that the
+	 * layout can receive the graph again, for example when it is used by a new
+	 * {@link org.graphstream.ui.layout.LayoutRunner}. The roots set with
+	 * {@link #setRoots(String...)} and the rendering type are kept.
+	 */
 	public void clear() {
-		// TODO Auto-generated method stub
-
+		internalGraph.clear();
+		nodesPosition.clear();
+		nodeMoved = 0;
+		structureChanged = true;
 	}
 
 	public void compute() {
