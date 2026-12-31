@@ -226,7 +226,7 @@ public class HierarchicalLayout extends PipeBase implements Layout {
 		while (boxes.size() > 0)
 			renderBox(boxes.extractMin());
 
-		hi.x = hi.y = Double.MIN_VALUE;
+		hi.x = hi.y = -Double.MAX_VALUE;
 		lo.x = lo.y = Double.MAX_VALUE;
 
 		for (int idx = 0; idx < internalGraph.getNodeCount(); idx++) {
