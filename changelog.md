@@ -35,3 +35,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `RandomGenerator` with an average degree below 1 never ended
   (`RandomTools.binomial()` looped when `n = 0` or `p >= 1`).
 - `URLGenerator` could stop reading a page before its end.
+- `HierarchicalLayout.clear()` did nothing: the layout kept its nodes
+  (gs-core#205).
+- `HierarchicalLayout` and `Eades84Layout` computed wrong bounds
+  (`getLowPoint()`, `getHiPoint()`): the high point started at
+  `Double.MIN_VALUE`, the smallest positive number, so it was never negative;
+  `Eades84Layout` also took the high point from the low point.
